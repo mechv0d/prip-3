@@ -60,7 +60,17 @@ renderHeader("Мои заявки - Корочки.есть");
                         </td>
                         <td class="cell-padding">
                             <?php if ($req['review_text']): ?>
-                                <em><?php echo htmlspecialchars($req['review_text']); ?></em>
+                                <?php 
+                                $review_text = htmlspecialchars($req['review_text']);
+                                $max_length = 100; // Maximum characters before truncation
+                                if (strlen($review_text) > $max_length): 
+                                    $truncated_text = substr($review_text, 0, $max_length) . '...';
+                                ?>
+                                    <em id="review-<?php echo $req['id']; ?>"><?php echo $truncated_text; ?></em>
+                                    <button type="button" onclick="showFullReview('<?php echo $req['id']; ?>', '<?php echo addslashes($review_text); ?>')" style="margin-left: 8px; padding: 2px 8px; font-size: 12px;">Показать</button>
+                                <?php else: ?>
+                                    <em><?php echo $review_text; ?></em>
+                                <?php endif; ?>
                             <?php elseif ($req['status_name'] === 'Обучение завершено'): ?>
                                 <form action="requests.php" method="POST">
                                     <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
@@ -77,5 +87,11 @@ renderHeader("Мои заявки - Корочки.есть");
         </table>
     <?php endif; ?>
 </section>
+
+<script>
+function showFullReview(requestId, fullText) {
+    alert(fullText);
+}
+</script>
 
 <?php renderFooter(); ?>
