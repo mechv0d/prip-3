@@ -1,9 +1,9 @@
 <?php
-$host = 'localhost';
+$host = 'MySQL-8.0';
 $db   = 'korochki_db';
 $user = 'root';
 $pass = '';
-$charset = 'utf8mb4';
+$charset = 'utf8mb4';   
 
 try {
      $pdo = new PDO("mysql:host=$host;dbname=$db;charset=$charset", $user, $pass, 
@@ -93,5 +93,11 @@ function getUserRequests($user_id) {
     $stmt = $pdo->prepare($query);
     $stmt->execute([$user_id]);
     return $stmt->fetchAll();
+}
+
+function createUserSession($user) {
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_name'] = $user['full_name'];
+    $_SESSION['is_admin'] = ($user['is_admin'] === 1);
 }
 ?>
