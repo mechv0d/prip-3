@@ -2,6 +2,16 @@
 require_once '../src/db.php';
 require_once '../components/layout.php';
 require_once '../components/auth_redir.php';
+require_once '../components/debug_options.php';
+
+// Handle debug login requests BEFORE any output
+if (isset($_GET['debug'])) {
+    if ($_GET['debug'] === 'admin') {
+        debugLoginAsAdmin();
+    } elseif ($_GET['debug'] === 'user') {
+        debugLoginAsUser();
+    }
+}
 
 checkAuthAndRedirect();
 
@@ -62,16 +72,14 @@ renderHeader("Авторизация - Корочки.есть");
     <div class="auth-navigation margin-top-20">
         <p>Еще не зарегистрированы? <a href="../index.php">Регистрация</a></p>
     </div>
-</section>
-
-<div class="slider-container margin-top-40">
-    <div class="slider">
-        <img src="../static/media/slide1.jpg" alt="Slide 1" class="img-full-width">
+    
+    <div class="debug-section margin-top-20">
+        <h4>Debug опции:</h4>
+        <div class="debug-buttons">
+            <button onclick="window.location.href='?debug=admin'" class="debug-btn debug-admin">[DEBUG] Войти как admin</button>
+            <button onclick="window.location.href='?debug=user'" class="debug-btn debug-user">[DEBUG] Войти как пользователь</button>
         </div>
-    <div class="slider-controls">
-        <button id="prev">Назад</button> 
-        <button id="next">Вперед</button> 
     </div>
-</div>
+</section>
 
 <?php renderFooter(); ?>

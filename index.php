@@ -91,19 +91,6 @@ renderHeader("Регистрация - Корочки.есть");
         
         <button type="submit" name="create">Создать пользователя</button> </form>
 
-    <p>Уже зарегистрированы? <a href="login.php">Авторизация</a></p> </section>
-
-<div class="slider-container">
-    <div class="slider">
-        <img src="/static/media/slide1.webp" alt="Slide 1">
-        <img src="/static/media/slide2.webp" alt="Slide 2">
-        <img src="/static/media/slide3.webp" alt="Slide 3">
-        <img src="/static/media/slide4.webp" alt="Slide 4">
-    </div>
-    <div class="slider-controls">
-        <button id="prev">Назад</button>
-        <button id="next">Вперед</button>
-    </div>
-</div>
+    <p>Уже зарегистрированы? <a href="/pages/auth.php">Авторизация</a></p> </section>
 
 <?php renderFooter(); ?>

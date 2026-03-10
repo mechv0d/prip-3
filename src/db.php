@@ -42,7 +42,7 @@ function loginUser($login, $password) {
     return null;
 }
 
-function getAllRequests() {
+function getAllRequests($limit = null, $filters = []) {
     global $pdo;
     $query = "
         SELECT 
@@ -53,16 +53,41 @@ function getAllRequests() {
             er.start_date, 
             pm.name as payment_name,
             er.status_id,
-            ast.name as status_name
+            ast.name as status_name,
+            r.review_text
         FROM EduRequests er
         JOIN Users u ON er.user_id = u.id
         JOIN Courses c ON er.course_id = c.id
         JOIN PaymentMethods pm ON er.payment_method_id = pm.id
         JOIN EduStatuses ast ON er.status_id = ast.id
-        ORDER BY er.id DESC
-    ";
+        LEFT JOIN Reviews r ON r.request_id = er.id
+        WHERE 1=1";
+    
+    // Apply filters
+    $params = [];
+    if (!empty($filters['user_id'])) {
+        $query .= " AND er.user_id = ?";
+        $params[] = $filters['user_id'];
+    }
+    if (!empty($filters['status_id'])) {
+        $query .= " AND er.status_id = ?";
+        $params[] = $filters['status_id'];
+    }
+    if (!empty($filters['course_id'])) {
+        $query .= " AND er.course_id = ?";
+        $params[] = $filters['course_id'];
+    }
+    
+    $query .= " ORDER BY er.id DESC";
+    
+    // Apply limit
+    if ($limit) {
+        $query .= " LIMIT ?";
+        $params[] = $limit;
+    }
+    
     $stmt = $pdo->prepare($query);
-    $stmt->execute();
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
@@ -99,5 +124,51 @@ function createUserSession($user) {
     $_SESSION['user_id'] = $user['id'];
     $_SESSION['user_name'] = $user['full_name'];
     $_SESSION['is_admin'] = ($user['is_admin'] === 1);
+}
+
+function updateRequestStatus($request_id, $new_status_id, $current_status_id) {
+    global $pdo;
+    
+    // Валидация: Статус может изменяться только как Новая -> Идет обучение -> Завершено
+    $validTransitions = [
+        1 => [2], // Новая -> Идет обучение
+        2 => [3], // Идет обучение -> Завершено
+    ];
+    
+    if (!isset($validTransitions[$current_status_id]) || !in_array($new_status_id, $validTransitions[$current_status_id])) {
+        return [
+            'success' => false,
+            'message' => 'Недопустимый переход статуса. Разрешенные переходы: Новая → Идет обучение → Завершено'
+        ];
+    }
+    
+    $stmt = $pdo->prepare("UPDATE EduRequests SET status_id = ? WHERE id = ?");
+    $success = $stmt->execute([$new_status_id, $request_id]);
+    
+    return [
+        'success' => $success,
+        'message' => $success ? "Статус заявки №$request_id успешно обновлен." : "Ошибка при обновлении статуса."
+    ];
+}
+
+function getCourses() {
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT id, name FROM Courses ORDER BY name");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+function getUsers() {
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT id, full_name FROM Users ORDER BY full_name");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+function getStatuses() {
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT * FROM EduStatuses ORDER BY id");
+    $stmt->execute();
+    return $stmt->fetchAll();
 }
 ?>
